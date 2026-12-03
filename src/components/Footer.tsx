@@ -2,15 +2,17 @@ import { ArrowUpRight, MapPin, Phone } from 'lucide-react';
 
 import BrandMark from '@/components/BrandMark';
 import { ecosystemLinks, navLinks } from '@/data';
+import icp from '@/data/icp.json';
 
 /**
  * 备案号槽位
  * ---------------------------------------------------------------------------
- * 站点尚未完成 ICP 备案，因此此处留空、不展示。
- * 备案下来后，把工信部下发的号填进下面这个常量即可自动显示
- * （例如 '鲁ICP备XXXXXXXX号'），无需改动组件结构。
+ * 备案号单一真源在 src/data/icp.json，静态层 index.html 由 Vite 插件注入同一份 JSON。
+ * 备案下来后只需填 icp.json 的 number（如 '鲁ICP备2026XXXXXX号-1'），
+ * React 层与静态兜底层会自动同步显示，无需改动任何组件结构。
+ * 留空时两处都不显示备案号（当前状态）。
  */
-const ICP_NUMBER = '';
+const ICP_NUMBER = icp.number;
 
 const HOTLINES = [
   { num: '156-1009-0090', note: '招生咨询 · 微信同号' },
