@@ -29,6 +29,13 @@ import {
   Coins,
 } from 'lucide-react';
 
+// 实验室规模数字：单一真源，由 scripts/sync-lab-stats.mjs 从实验室仓库统计生成。
+// 禁止在此写死 10/124/13 —— 改数字请改 labStats.json 或重跑同步脚本。
+import labStats from './data/labStats.json';
+
+/** 实验室规模文案（静态层 index.html 由 Vite 插件注入同一份 JSON） */
+export const labScaleText = `${labStats.experiments} 个交互实验 · ${labStats.examRefs} 个考点题号 · ${labStats.cheatsheets} 张规章速查卡`;
+
 export const navLinks = [
   { label: '首页', id: 'hero' },
   { label: '培训课程', id: 'courses' },
@@ -248,7 +255,7 @@ export type EcosystemLink = {
 export const ecosystemLinks: EcosystemLink[] = [
   {
     title: '低空原理实验室',
-    desc: '10 个交互实验 · 234 个考点题号 · 12 张规章速查卡',
+    desc: labScaleText,
     href: 'https://lab.nbyteair.com/',
     tag: '免费公开',
     action: '前往实验室',

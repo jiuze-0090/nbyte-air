@@ -1,6 +1,7 @@
 import { Phone, MapPin, QrCode, ArrowUpRight } from 'lucide-react';
 
 import LeadForm from '@/components/LeadForm';
+import labStats from '@/data/labStats.json';
 
 export default function Contact() {
   return (
@@ -125,7 +126,7 @@ export default function Contact() {
                   报名前想先把理论学一学？
                 </span>
                 <span className="mt-1 block text-xs text-nbyte-300">
-                  低空原理实验室 · 9 个交互实验 · 97 条考点 · 免费公开
+                  低空原理实验室 · {labStats.experiments} 个交互实验 · {labStats.examRefs} 条考点 · 免费公开
                 </span>
               </span>
               <ArrowUpRight className="h-5 w-5 shrink-0 text-accent-cyan" />
