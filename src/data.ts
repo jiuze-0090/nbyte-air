@@ -266,7 +266,7 @@ export const ecosystemLinks: EcosystemLink[] = [
     desc: '2058 道真题 · 12+1 类目 · 错题一键回溯原理',
     href: 'tel:15610090090',
     tag: '即将开放',
-    hint: '小程序备案中，先打电话领自测清单；微信搜索「UAV-NEWSKY」',
+    hint: '小程序备案中，先打电话领自测清单；微信搜索「新字节航空」',
     action: '领取自测清单',
   },
 ];
