@@ -193,7 +193,7 @@ export PORT=9000; if [ -f /var/user/src/server.js ]; then cd /var/user/src; elif
    | `WB_ENDPOINT` | `https://mp-api.app.workbuddy.host`（云库数据面地址） | 落库必填 |
    | `WB_ACCESS_KEY` | 小程序 `config/index.js` 里的 `publishableKey`（`wbpk_` 开头那串） | 落库必填 |
    | `LEAD_PHONE_SECRET` | 自己定的手机号加密密钥，**换密钥等于旧数据无法解密**，定下就别改 | 落库必填 |
-   | `WB_ORG_CODE` | `UAV-NEWSKY`（一般不用改） | 否 |
+   | `WB_ORG_CODE` | `XINZIJIE`（2026-12-06 机构码迁移后的值；旧码 `UAV-NEWSKY` 会被 RLS 拒绝、静默丢线索） | 否（代码默认已是 `XINZIJIE`） |
    | `LEADS_TABLE` | `leads`（一般不用改） | 否 |
    | `CONSENT_TEXT_VERSION` | `v1`（告知书版本号，改版时递增） | 否 |
    | `REQUIRE_CONSENT` | 可选。默认 `true`（未取得告知同意一律拒收）；紧急回滚时才设 `false` | 否 |

@@ -23,7 +23,8 @@
  * 环境变量：
  *   WB_ENDPOINT        WorkBuddy 云库数据面地址（必填，否则只发企微、不落库）
  *   WB_ACCESS_KEY      publishableKey（必填）
- *   WB_ORG_CODE        机构码，默认 UAV-NEWSKY
+ *   WB_ORG_CODE        机构码，默认 XINZIJIE（2026-12-06 迁移；旧码 UAV-NEWSKY 已作废，
+ *                     写旧码会被 leads_insert_form 的 RLS WITH CHECK 拒绝、静默丢线索）
  *   LEADS_TABLE        表名，默认 leads
  *   LEAD_PHONE_SECRET  手机号加密密钥（必填）：用 AES-256-GCM 加密手机号
  *   CONSENT_TEXT_VERSION 告知书版本号，默认 v1
@@ -34,7 +35,7 @@ const crypto = require('crypto');
 
 const WB_ENDPOINT = (process.env.WB_ENDPOINT || '').replace(/\/+$/, '');
 const WB_ACCESS_KEY = process.env.WB_ACCESS_KEY || '';
-const WB_ORG_CODE = process.env.WB_ORG_CODE || 'UAV-NEWSKY';
+const WB_ORG_CODE = process.env.WB_ORG_CODE || 'XINZIJIE';
 const LEADS_TABLE = process.env.LEADS_TABLE || 'leads';
 const CONSENT_TEXT_VERSION = process.env.CONSENT_TEXT_VERSION || 'v1';
 
@@ -181,12 +182,22 @@ async function saveToDatabase(lead) {
   );
 
   if (!res.ok) {
+    // 落库失败必须显式告警：前端只靠企微通知兜底，库里没有线索时顾问看不出来。
+    // 机构码错误（如迁移后仍写旧码）会被 RLS 拒为 401/42501，这里带上 org_code 便于定位。
     console.error(
       '[lead] 落库失败：',
-      JSON.stringify({ status: res.status, body: res.body }).slice(0, 300),
+      JSON.stringify({
+        status: res.status,
+        body: res.body,
+        org_code: WB_ORG_CODE,
+        table: LEADS_TABLE,
+        name: row.name.slice(0, 12),
+      }).slice(0, 400),
     );
     return false;
   }
+  // 成功也记一条（含机构码，不含手机号），方便在 SCF 日志里核对落库分支确实执行了
+  console.log('[lead] 落库成功：', JSON.stringify({ org_code: WB_ORG_CODE, table: LEADS_TABLE, name: row.name.slice(0, 12) }));
   return true;
 }
 
