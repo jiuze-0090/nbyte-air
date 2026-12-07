@@ -26,7 +26,7 @@
 
 const https = require('https');
 const crypto = require('crypto');
-const { saveToDatabase } = require('./leads-db');
+const { saveToDatabase, parseChannel } = require('./leads-db');
 
 const PHONE_RE = /^1[3-9]\d{9}$/;
 const NAME_MAX = 40;
@@ -133,6 +133,7 @@ function pushWecom(lead) {
     `> 手机：${lead.phone}`,
     `> 意向：${lead.intent}`,
     lead.message ? `> 留言：${lead.message}` : '',
+    `> 渠道：${lead.channel}`,
     `> 来源：${lead.source}`,
     `> 时间：${lead.time}`,
     lead.consent ? '> 告知同意：已勾选' : '> 告知同意：未勾选（兼容模式）',
@@ -284,7 +285,10 @@ exports.main = async (event) => {
     intent: intent || '未填',
     message,
     // 官网表单必带 source（window.location.href）；为空说明不是从表单来的
-    source: String(body.source || '').slice(0, 200) || '（未带来源，非表单提交）',
+    // 2026-12-07 200→512：与 leads-db 的 source_url 上限对齐，避免带长 utm 的 URL 被截断丢参数
+    source: String(body.source || '').slice(0, 512) || '（未带来源，非表单提交）',
+    // 结构化渠道（N-7 归因）：与落库同一解析函数，企微/日志/库三处口径一致
+    channel: parseChannel(body.source),
     consent,
     ip,
     time: new Date().toLocaleString('zh-CN', { timeZone: 'Asia/Shanghai' }),
@@ -303,6 +307,7 @@ exports.main = async (event) => {
     name: lead.name,
     phone: lead.phoneMasked,
     intent: lead.intent,
+    channel: lead.channel,
     saved,
     notified,
     id: crypto.randomUUID(),

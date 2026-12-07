@@ -13,7 +13,7 @@
  */
 const path = require('path');
 
-const { normalizePhone, encryptPhone, phoneHash, maskPhone, saveToDatabase } = require(
+const { normalizePhone, encryptPhone, phoneHash, maskPhone, saveToDatabase, parseChannel } = require(
   path.join(__dirname, 'leads-db.js'),
 );
 
@@ -64,6 +64,46 @@ function check(label, ok, extra) {
   check('缺密钥时不落明文（返回空串）', noKey === '', noKey);
   if (savedSecret !== undefined) process.env.LEAD_PHONE_SECRET = savedSecret;
   else process.env.LEAD_PHONE_SECRET = 'test-secret-dedup-20261122';
+
+  // --- 来源归因 parseChannel（N-7，2026-12-07 交接）---
+  const CH_RE = /^[a-z0-9][a-z0-9-]{0,31}$/;
+  check('公众号文章：gzh+a01 → gzh-a01',
+    parseChannel('https://www.nbyteair.com/?utm_source=gzh&utm_campaign=a01#contact') === 'gzh-a01');
+  check('投放渠道：utm_source=baidu → web-baidu',
+    parseChannel('https://www.nbyteair.com/?utm_source=baidu') === 'web-baidu');
+  check('锐翔 utm → ruixiang',
+    parseChannel('https://www.nbyteair.com/?utm_source=ruixiang') === 'ruixiang');
+  check('锐翔落地页路径（无 utm）→ ruixiang',
+    parseChannel('https://www.nbyteair.com/ruixiang/') === 'ruixiang');
+  check('无 utm → web-direct',
+    parseChannel('https://www.nbyteair.com/#contact') === 'web-direct');
+  check('空串 → web-direct', parseChannel('') === 'web-direct');
+  check('非表单占位串 → web-direct 不炸',
+    parseChannel('（未带来源，非表单提交）') === 'web-direct');
+  check('畸形 URL → web-direct 不炸', parseChannel('not a url at all') === 'web-direct');
+  check('大写归一：GZH+A01 → gzh-a01',
+    parseChannel('https://www.nbyteair.com/?utm_source=GZH&utm_campaign=A01') === 'gzh-a01');
+  check('中文 utm 剔除后兜底合法',
+    CH_RE.test(parseChannel('https://www.nbyteair.com/?utm_source=百度')),
+    parseChannel('https://www.nbyteair.com/?utm_source=百度'));
+  check('超长 campaign 截断 ≤32 且合法', (() => {
+    const ch = parseChannel('https://www.nbyteair.com/?utm_source=gzh&utm_campaign=' + 'a'.repeat(80));
+    return ch.length <= 32 && CH_RE.test(ch);
+  })());
+  check('非法字符 utm（-开头）归一后仍合法', (() => {
+    const ch = parseChannel('https://www.nbyteair.com/?utm_source=-%20x');
+    return CH_RE.test(ch);
+  })(), parseChannel('https://www.nbyteair.com/?utm_source=-%20x'));
+  check('gzh 无 campaign → web-gzh（不生成空编号）',
+    parseChannel('https://www.nbyteair.com/?utm_source=gzh') === 'web-gzh');
+  check('所有解析结果均匹配渠道正则', [
+    'https://www.nbyteair.com/?utm_source=gzh&utm_campaign=a01',
+    'https://www.nbyteair.com/?utm_source=douyin&utm_medium=cpc',
+    'https://www.nbyteair.com/ruixiang',
+    'https://www.nbyteair.com/',
+    '',
+    'garbage://???',
+  ].every((u) => CH_RE.test(parseChannel(u))));
 
   if (!process.env.WB_ENDPOINT || !process.env.WB_ACCESS_KEY) {
     console.log('\n--- 落库自测跳过：未配置 WB_ENDPOINT / WB_ACCESS_KEY ---');

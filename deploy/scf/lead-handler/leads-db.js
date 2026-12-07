@@ -89,6 +89,43 @@ function phoneHash(phone) {
   return crypto.createHash('sha256').update(`${salt}:${phone}`).digest('hex');
 }
 
+/**
+ * 来源归因：从表单提交的完整 URL 里解析渠道标识（2026-12-07 N-7 交接）。
+ * 命名规范与小程序 utils/attribution.js 的 CHANNEL_LABEL 对齐，只写小写标识不写中文：
+ *   utm_source=gzh + utm_campaign=a01 → gzh-a01（公众号文章编号）
+ *   utm_source=ruixiang               → ruixiang（锐翔合作渠道；/ruixiang 落地页路径同样识别）
+ *   其他 utm_source                    → web-{utm_source}（如 web-baidu / web-douyin）
+ *   无 utm / URL 畸形                  → web-direct（官网直接访问兜底）
+ * 归一保证结果匹配 /^[a-z0-9][a-z0-9-]{0,31}$/：小写化、剔除非法字符、截断 32 字符。
+ * 注意：source_url 字段保持原样不动，channel 是新增的结构化维度，两者并存。
+ */
+function parseChannel(sourceUrl) {
+  const sanitize = (s) => String(s || '').toLowerCase().replace(/[^a-z0-9-]/g, '');
+  let channel = 'web-direct';
+  try {
+    const u = new URL(String(sourceUrl || ''));
+    const src = sanitize(u.searchParams.get('utm_source'));
+    const camp = sanitize(u.searchParams.get('utm_campaign'));
+    if (src === 'gzh' && camp) {
+      channel = 'gzh-' + camp;
+    } else if (src === 'ruixiang') {
+      channel = 'ruixiang';
+    } else if (src) {
+      channel = 'web-' + src;
+    } else if (u.pathname.replace(/\/+$/, '') === '/ruixiang') {
+      // 锐翔专属落地页（无 utm 时按路径识别）
+      channel = 'ruixiang';
+    }
+  } catch (e) {
+    // 畸形 URL / 非表单来源占位串 → 兜底 web-direct，绝不抛错影响落库
+    channel = 'web-direct';
+  }
+  // 截断后可能以中划线结尾或首字符非法（如 utm_source='-x'），最终再校验一次
+  channel = channel.slice(0, 32).replace(/-+$/, '');
+  if (!/^[a-z0-9][a-z0-9-]{0,31}$/.test(channel)) channel = 'web-direct';
+  return channel;
+}
+
 /** POST JSON 到 https 地址，返回 { ok, status, body } */
 function postJson(urlString, payload, headers = {}) {
   return new Promise((resolve) => {
@@ -163,6 +200,8 @@ async function saveToDatabase(lead) {
     intent: lead.intent || '未填',
     message: lead.message || '',
     source_url: String(lead.source || '').slice(0, 512),
+    // 结构化来源渠道（云库列已就绪，2026-12-07 N-7）：与小程序管理端 CHANNEL_LABEL 对齐
+    channel: parseChannel(lead.source),
     // 固定为 form —— 从技术上杜绝「其他来源的号码被塞进线索表」
     source_type: 'form',
     platform_session_id: '',
@@ -196,13 +235,14 @@ async function saveToDatabase(lead) {
     );
     return false;
   }
-  // 成功也记一条（含机构码，不含手机号），方便在 SCF 日志里核对落库分支确实执行了
-  console.log('[lead] 落库成功：', JSON.stringify({ org_code: WB_ORG_CODE, table: LEADS_TABLE, name: row.name.slice(0, 12) }));
+  // 成功也记一条（含机构码与渠道，不含手机号），方便在 SCF 日志里核对落库分支确实执行了
+  console.log('[lead] 落库成功：', JSON.stringify({ org_code: WB_ORG_CODE, table: LEADS_TABLE, channel: row.channel, name: row.name.slice(0, 12) }));
   return true;
 }
 
 module.exports = {
   saveToDatabase,
+  parseChannel,
   normalizePhone,
   encryptPhone,
   phoneHash,

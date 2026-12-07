@@ -270,13 +270,30 @@ export PORT=9000; if [ -f /var/user/src/server.js ]; then cd /var/user/src; elif
 | `phone_hash` SHA-256 | 同一号码跨格式（+86、空格、横线）哈希一致，可做去重 |
 | 只有员工身份能读 | 游客与学员读不到线索表 |
 
+**来源归因 channel**（2026-12-07 N-7 交接，云库列已就绪）：
+
+`leads-db.js#parseChannel` 从表单提交的完整 URL 解析渠道，写入 `leads.channel`；
+`source_url` 保持完整 URL 原样，两者并存。命名与小程序 `utils/attribution.js` 的
+`CHANNEL_LABEL` 对齐，只写小写标识（`/^[a-z0-9][a-z0-9-]{0,31}$/`）：
+
+| 输入 | channel |
+|---|---|
+| `?utm_source=gzh&utm_campaign=a01` | `gzh-a01`（公众号文章编号） |
+| `?utm_source=ruixiang` 或 `/ruixiang` 落地页路径 | `ruixiang`（锐翔合作渠道） |
+| `?utm_source=baidu` 等其他投放 | `web-baidu` / `web-douyin` |
+| 无 utm / 畸形 URL | `web-direct`（兜底） |
+
+企微推送里同步加「渠道」行；SCF 日志 `[lead] 落库成功` 也带 channel。
+**新渠道值先在小程序会话登记 CHANNEL_LABEL 文案**，否则管理端显示原始串。
+官网侧是单次会话归因（提交时 URL 是什么就记什么），与小程序首触归因（7 天）口径不同，分析时注意。
+
 自测：
 
 ```bash
 node deploy/scf/lead-handler/test-leads-db.js
 ```
 
-（纯函数部分 11 项必过；配置了凭据后会真写一条 `落库自测-*` 记录，记得清理。）
+（纯函数部分 28 项必过，含 14 项 channel 解析断言；配置了凭据后会真写一条 `落库自测-*` 记录，记得清理。）
 
 ## 五、接到官网上（**两处都要配**）
 
