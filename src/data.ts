@@ -30,8 +30,8 @@ import {
 } from 'lucide-react';
 
 // 实验室规模数字：单一真源，由 scripts/sync-lab-stats.mjs 从实验室仓库统计生成。
-// 禁止在此写死 10/124/13/1926 —— 改数字请改 labStats.json 或重跑同步脚本。
-// labStats.questionBank = 对外题库数（1926，权威口径 2026-12-08），
+// 禁止在此写死 10/124/13/1924 —— 改数字请改 labStats.json 或重跑同步脚本。
+// labStats.questionBank = 对外题库数（1924，权威口径第五轮 2026-12-08），
 // 来源：小程序 questions/全部题目汇总.csv 中 enabled=true 的行数（脚本可重算）。
 import labStats from './data/labStats.json';
 
