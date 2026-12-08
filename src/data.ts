@@ -30,7 +30,9 @@ import {
 } from 'lucide-react';
 
 // 实验室规模数字：单一真源，由 scripts/sync-lab-stats.mjs 从实验室仓库统计生成。
-// 禁止在此写死 10/124/13 —— 改数字请改 labStats.json 或重跑同步脚本。
+// 禁止在此写死 10/124/13/1926 —— 改数字请改 labStats.json 或重跑同步脚本。
+// labStats.questionBank = 对外题库数（1926，权威口径 2026-12-08），
+// 来源：小程序 questions/全部题目汇总.csv 中 enabled=true 的行数（脚本可重算）。
 import labStats from './data/labStats.json';
 
 /** 实验室规模文案（静态层 index.html 由 Vite 插件注入同一份 JSON） */
@@ -263,7 +265,7 @@ export const ecosystemLinks: EcosystemLink[] = [
   {
     // 备案期：链接直拨热线，小程序上线后只改这一处数据即可切回
     title: '学员小程序',
-    desc: '1926 道真题 · 12+1 类目 · 错题一键回溯原理',
+    desc: `${labStats.questionBank} 道真题 · 12+1 类目 · 错题一键回溯原理`,
     href: 'tel:15610090090',
     tag: '即将开放',
     hint: '小程序备案中，先打电话领自测清单；微信搜索「新字节航空」',
