@@ -4,6 +4,8 @@
  * 白名单白名单路径正常放行，其余路径返回真 404，避免无效 URL 被收录。
  *
  * 维护记录：
+ * - 2026-12-10：新增「更新日志」静态页 /changelog/ 到 ALLOWED_EXACT。
+ *   ⚠️ 需手动同步到 Cloudflare 控制台后线上才可访问（本文件不在自动部署链路）。
  * - 2026-11-27：新增长尾落地页 /weifang-uav-training/ 到 ALLOWED_EXACT。
  *   背景：落地页已部署但被 Worker 拦截返回 404（线上 JS 已是新包，
  *   sitemap 与首页链接已生效，唯独落地页路径被白名单挡住）。
@@ -26,6 +28,10 @@ const ALLOWED_EXACT = new Set([
   '/weifang-uav-training/',
   '/weifang-uav-training',
   '/weifang-uav-training/index.html',
+  // 更新日志（独立静态 HTML，2026-12-10 新增）
+  '/changelog/',
+  '/changelog',
+  '/changelog/index.html',
 ]);
 
 // 允许的资源前缀（JS/CSS/图片）

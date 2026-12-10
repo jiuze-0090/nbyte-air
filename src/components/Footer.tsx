@@ -67,6 +67,14 @@ export default function Footer() {
                   潍坊无人机培训
                 </a>
               </li>
+              <li>
+                <a
+                  href="/changelog/"
+                  className="text-sm text-nbyte-300/75 transition-colors hover:text-accent-cyan"
+                >
+                  更新日志
+                </a>
+              </li>
             </ul>
           </div>
 

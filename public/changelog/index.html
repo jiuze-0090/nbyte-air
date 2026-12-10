@@ -1,0 +1,211 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>更新日志 | 新字节航空</title>
+  <meta name="description" content="新字节航空平台更新日志：官网、低空原理实验室与理论题库的每一次迭代记录，含维护人与数据快照，倒序可查。" />
+  <link rel="canonical" href="https://www.nbyteair.com/changelog/" />
+  <style>
+    :root {
+      --bg: #060d2b;
+      --bg-card: #0c1645;
+      --line: rgba(139, 168, 255, 0.16);
+      --text: #e6ecff;
+      --text-soft: #93a5d6;
+      --brand: #5b78f5;
+      --accent: #06b6d4;
+      --orange: #ff6b35;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Microsoft YaHei", sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.75;
+      -webkit-font-smoothing: antialiased;
+    }
+    .wrap { max-width: 860px; margin: 0 auto; padding: 48px 20px 64px; }
+    header .home { color: var(--accent); text-decoration: none; font-size: 14px; }
+    header .home:hover { text-decoration: underline; }
+    h1 { font-size: 30px; margin-top: 12px; letter-spacing: 0.02em; }
+    .sub { color: var(--text-soft); font-size: 15px; margin-top: 10px; }
+    .timeline { margin-top: 36px; border-left: 2px solid var(--line); padding-left: 26px; }
+    .release { position: relative; margin-bottom: 34px; }
+    .release::before {
+      content: ""; position: absolute; left: -33px; top: 10px;
+      width: 12px; height: 12px; border-radius: 50%;
+      background: var(--brand); border: 2px solid var(--bg);
+    }
+    .release h2 {
+      font-size: 19px; color: var(--text);
+      display: flex; flex-wrap: wrap; gap: 8px; align-items: baseline;
+    }
+    .release h2 .v { color: var(--orange); font-variant-numeric: tabular-nums; }
+    .release h2 .d { color: var(--text-soft); font-size: 14px; font-weight: 400; }
+    .meta { color: var(--text-soft); font-size: 13px; margin-top: 4px; }
+    .meta span + span::before { content: "｜"; margin: 0 6px; color: var(--line); }
+    .release ul { margin: 10px 0 0; padding-left: 20px; }
+    .release li { font-size: 15px; margin-top: 5px; }
+    .release li b { color: var(--accent); font-weight: 600; }
+    .stats {
+      margin-top: 10px; font-size: 13px; color: var(--brand);
+      background: var(--bg-card); border: 1px solid var(--line);
+      border-radius: 8px; padding: 6px 12px; display: inline-block;
+    }
+    .next { margin-top: 8px; font-size: 13px; color: var(--text-soft); }
+    .next::before { content: "下期预告："; color: var(--orange); }
+    footer {
+      margin-top: 44px; padding-top: 22px; border-top: 1px solid var(--line);
+      font-size: 14px; color: var(--text-soft);
+    }
+    footer a { color: var(--accent); text-decoration: none; }
+    footer a:hover { text-decoration: underline; }
+    @media (max-width: 480px) {
+      h1 { font-size: 24px; }
+      .timeline { padding-left: 18px; }
+      .release::before { left: -25px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <a class="home" href="https://www.nbyteair.com/">← 返回新字节航空官网</a>
+      <h1>平台更新日志</h1>
+      <p class="sub">官网 · 低空原理实验室 · 理论题库。每条记录含维护人与改动范围，倒序排列，可通过锚点永久直达（如本页 <code>#v1.5</code>）。</p>
+    </header>
+
+    <main class="timeline">
+
+      <section class="release" id="v1.8">
+        <h2><span class="v">v1.8</span> <span class="d">2026-12-10 16:45</span></h2>
+        <p class="meta"><span>维护人：宋玖泽</span><span>类型：功能迭代</span><span>范围：官网 · 实验室 · 全站入口</span></p>
+        <ul>
+          <li><b>【新增】</b>本「更新日志」页上线，官网与实验室页脚同步加入口。</li>
+          <li><b>【新增】</b>小程序题解显示层整理：解析中面向教研的教材章节坐标不再对学员展示（约 900 题受影响，题库数据零改动）。</li>
+        </ul>
+        <p class="stats">本批后：课件库 21 篇 · 题库 1,924 道真题 · 交互实验 10 个</p>
+      </section>
+
+      <section class="release" id="v1.7">
+        <h2><span class="v">v1.7</span> <span class="d">2026-12-08 22:34</span></h2>
+        <p class="meta"><span>维护人：宋玖泽</span><span>类型：内容核对</span><span>范围：理论题库 · 农林喷洒类目</span></p>
+        <ul>
+          <li><b>【对齐】</b>农林喷洒类 3 题法规依据对齐正式条号（依据：CCAR-136 第 136.73 条第(b)款）。</li>
+          <li><b>【修正】</b>其中 1 题题干识别残字清理，答案与选项零改动。</li>
+        </ul>
+        <p class="stats">本批后：题库 1,924 道真题 · 高频考点抽样 381 题</p>
+      </section>
+
+      <section class="release" id="v1.6">
+        <h2><span class="v">v1.6</span> <span class="d">2026-12-08 20:00</span></h2>
+        <p class="meta"><span>维护人：宋玖泽</span><span>类型：内容核对</span><span>范围：理论题库 · 气象/系统组成</span></p>
+        <ul>
+          <li><b>【修正】</b>积冰温度档、气温递减率、电池类型（镍镉）等 16 处讲解与官方题库逐题核对修正。</li>
+          <li><b>【新增】</b>重点条目附官方出处标注，旧口径题保留并加时效提示。</li>
+        </ul>
+      </section>
+
+      <section class="release" id="v1.5">
+        <h2><span class="v">v1.5</span> <span class="d">2026-12-08 16:35</span></h2>
+        <p class="meta"><span>维护人：宋玖泽</span><span>类型：内容核对</span><span>范围：实验室 · 课件库</span></p>
+        <ul>
+          <li><b>【新增】</b>课件库一次性铺开至 21 篇：机构教材 10 章讲义（概述/系统组成/飞行原理/飞行性能/多旋翼/起降/巡航/气象/空管/飞行手册）全部上线。</li>
+          <li><b>【新增】</b>法规章 11 组逐条解读讲义收官，覆盖空域、执照、飞行规则等 282 个法规考点（依据：《无人驾驶航空器飞行管理暂行条例》《民用航空法》等现行条文）。</li>
+          <li><b>【新增】</b>每篇讲义附考点聚类统计、实操对照表与易错点对照。</li>
+        </ul>
+        <p class="stats">本批后：课件库 21 篇 · 静态页 77 个</p>
+      </section>
+
+      <section class="release" id="v1.4">
+        <h2><span class="v">v1.4</span> <span class="d">2026-12-08 00:05</span></h2>
+        <p class="meta"><span>维护人：宋玖泽</span><span>类型：内容核对</span><span>范围：理论题库 · 全库</span></p>
+        <ul>
+          <li><b>【修正】</b>全库重复题组人工复核合并：同题多副本清理、跨类目重复组挂标，做一题系统提示同组。</li>
+          <li><b>【修正】</b>劣化副本题停用、题干残缺与解析矛盾硬伤修复，题量口径对齐官方核验后的实际可做题数。</li>
+        </ul>
+      </section>
+
+      <section class="release" id="v1.3">
+        <h2><span class="v">v1.3</span> <span class="d">2026-12-04 00:15</span></h2>
+        <p class="meta"><span>维护人：宋玖泽</span><span>类型：体验优化</span><span>范围：官网 · 资源数据展示</span></p>
+        <ul>
+          <li><b>【修正】</b>首页/资源位展示的学习资源数字与实验室实际内容逐项对齐（实验、考点索引、速查卡）。</li>
+          <li><b>【优化】</b>规模数字改为单一数据源自动同步，杜绝多处展示不一致。</li>
+        </ul>
+      </section>
+
+      <section class="release" id="v1.2.1">
+        <h2><span class="v">v1.2.1</span> <span class="d">2026-11-27 20:24</span></h2>
+        <p class="meta"><span>维护人：宋玖泽</span><span>类型：功能迭代</span><span>范围：官网</span></p>
+        <ul>
+          <li><b>【新增】</b>教学团队与教研体系署名栏。</li>
+          <li><b>【新增】</b>「潍坊无人机培训」本地专栏页：训练场地、报考流程、本地班型信息一页汇总。</li>
+        </ul>
+      </section>
+
+      <section class="release" id="v1.2">
+        <h2><span class="v">v1.2</span> <span class="d">2026-11-23 19:41</span></h2>
+        <p class="meta"><span>维护人：宋玖泽</span><span>类型：体验优化</span><span>范围：官网 · 移动端</span></p>
+        <ul>
+          <li><b>【新增】</b>手机端咨询电话一键直拨。</li>
+          <li><b>【新增】</b>课程页「30 秒速览」：报班三问（学什么/怎么学/毕业去向）前置。</li>
+        </ul>
+      </section>
+
+      <section class="release" id="v1.1.1">
+        <h2><span class="v">v1.1.1</span> <span class="d">2026-11-21 17:00</span></h2>
+        <p class="meta"><span>维护人：宋玖泽</span><span>类型：功能迭代</span><span>范围：官网 · 咨询留资与隐私合规</span></p>
+        <ul>
+          <li><b>【新增】</b>留资表单增加告知同意勾选与《隐私告知书》独立页。</li>
+          <li><b>【修正】</b>咨询提交直达招生顾问的通知链路稳定化修复。</li>
+        </ul>
+      </section>
+
+      <section class="release" id="v1.1">
+        <h2><span class="v">v1.1</span> <span class="d">2026-11-20 18:00</span></h2>
+        <p class="meta"><span>维护人：宋玖泽</span><span>类型：题库扩容</span><span>范围：小程序理论页 · 官网留资</span></p>
+        <ul>
+          <li><b>【新增】</b>题库扩容至 2,100+ 题，覆盖 13 个类目；高频精选 407 题上线。</li>
+          <li><b>【新增】</b>理论页关键词检索：按题干与选项搜题。</li>
+          <li><b>【新增】</b>官网留资通道：咨询表单直达招生顾问。</li>
+        </ul>
+      </section>
+
+      <section class="release" id="v1.0.2">
+        <h2><span class="v">v1.0.2</span> <span class="d">2026-11-17 16:00</span></h2>
+        <p class="meta"><span>维护人：宋玖泽</span><span>类型：内容核对</span><span>范围：教材知识库</span></p>
+        <ul>
+          <li><b>【修正】</b>教材还原稿完成 43 项人工复核；插图 223 张对照原书逐张核验。</li>
+        </ul>
+      </section>
+
+      <section class="release" id="v1.0.1">
+        <h2><span class="v">v1.0.1</span> <span class="d">2026-11-15 02:00</span></h2>
+        <p class="meta"><span>维护人：宋玖泽</span><span>类型：功能迭代</span><span>范围：低空原理实验室</span></p>
+        <ul>
+          <li><b>【新增】</b>「低空原理实验室」上线（lab.nbyteair.com）：首个版本即含 6 个交互实验、23 条原理知识点与规章速查卡。</li>
+          <li><b>【新增】</b>三套阅读主题（深空/明朗/夜间护眼）可随时切换。</li>
+          <li><b>【新增】</b>口号定档：「动手验过的原理，才叫懂」。</li>
+        </ul>
+      </section>
+
+      <section class="release" id="v1.0">
+        <h2><span class="v">v1.0</span> <span class="d">2026-10-15 10:00</span></h2>
+        <p class="meta"><span>维护人：宋玖泽</span><span>类型：功能迭代</span><span>范围：全站</span></p>
+        <ul>
+          <li><b>【新增】</b>官网上线：课程体系、报考条件、师资介绍。</li>
+          <li><b>【优化】</b>图片本地化与 WebP 压缩，首屏加载体积降 79%。</li>
+        </ul>
+      </section>
+
+    </main>
+
+    <footer>
+      <p>反馈问题或建议 → <a href="https://www.nbyteair.com/#contact">联系我们</a></p>
+      <p style="margin-top:8px">© 2026 新字节航空 Nbyte Air · 山东新字节航空科技有限公司</p>
+    </footer>
+  </div>
+</body>
+</html>
