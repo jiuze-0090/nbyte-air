@@ -132,6 +132,7 @@ function pushWecom(lead) {
     // 脱敏只保留在函数日志里（控制台日志权限宽、会长期留存）。
     `> 手机：${lead.phone}`,
     `> 意向：${lead.intent}`,
+    lead.examDate ? `> 预计考试：${lead.examDate}` : '',
     lead.message ? `> 留言：${lead.message}` : '',
     `> 渠道：${lead.channel}`,
     `> 来源：${lead.source}`,
@@ -253,6 +254,9 @@ exports.main = async (event) => {
   const name = String(body.name || '').trim().slice(0, NAME_MAX);
   const phone = String(body.phone || '').trim();
   const intent = String(body.intent || '').trim().slice(0, 60);
+  // 选填「预计考试日期」：只接受 YYYY-MM-DD 形态，异常值直接丢弃（防注入脏数据）
+  const rawExam = String(body.examDate || '').trim();
+  const examDate = /^\d{4}-\d{2}-\d{2}$/.test(rawExam) ? rawExam : '';
   const message = String(body.message || '').trim().slice(0, MESSAGE_MAX);
   const hp = String(body.hp || '').trim().slice(0, 100);
   const consent = body.consent === true || body.consent === 'true' || body.consent === '1';
@@ -283,6 +287,7 @@ exports.main = async (event) => {
     phone,
     phoneMasked: maskPhone(phone),
     intent: intent || '未填',
+    examDate,
     message,
     // 官网表单必带 source（window.location.href）；为空说明不是从表单来的
     // 2026-12-07 200→512：与 leads-db 的 source_url 上限对齐，避免带长 utm 的 URL 被截断丢参数

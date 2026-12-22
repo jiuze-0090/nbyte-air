@@ -22,6 +22,12 @@ interface LabStats {
   examRefs: number
   cheatsheets: number
   questionBank: number
+  questionBankDist?: {
+    total: number
+    categories: number
+    knowledgePoints: number
+    frequent: number
+  }
 }
 
 export function labStatsHtml(): Plugin {
@@ -32,11 +38,14 @@ export function labStatsHtml(): Plugin {
       handler(html: string) {
         const file = fileURLToPath(new URL('../../src/data/labStats.json', import.meta.url))
         const stats: LabStats = JSON.parse(readFileSync(file, 'utf8'))
+        const dist = stats.questionBankDist
         return html
           .replace('<!--LAB_STATS-->', String(stats.experiments))
           .replace('<!--LAB_EXAMREFS-->', String(stats.examRefs))
           .replace('<!--LAB_CHEATSHEETS-->', String(stats.cheatsheets))
           .replace('<!--QUESTION_BANK-->', String(stats.questionBank))
+          .replace('<!--BANK_CATEGORIES-->', String(dist?.categories ?? '13'))
+          .replace('<!--BANK_KPS-->', String(dist?.knowledgePoints ?? '115'))
       },
     },
   }

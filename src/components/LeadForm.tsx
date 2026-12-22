@@ -24,6 +24,7 @@ export default function LeadForm() {
   const [name, setName] = useState('');
   const [phone, setPhone] = useState('');
   const [intent, setIntent] = useState(leadFormConfig.intents[0]);
+  const [examDate, setExamDate] = useState('');
   const [message, setMessage] = useState('');
   const [consent, setConsent] = useState(false);
   const [hp, setHp] = useState('');
@@ -40,6 +41,7 @@ export default function LeadForm() {
       `姓名：${name.trim()}`,
       `手机：${phone.trim()}`,
       `意向：${intent}`,
+      examDate ? `预计考试：${examDate}` : '',
       message.trim() ? `留言：${message.trim()}` : '',
     ]
       .filter(Boolean)
@@ -110,6 +112,8 @@ export default function LeadForm() {
             name: name.trim(),
             phone: phone.trim(),
             intent,
+            // 选填：预计考试日期（YYYY-MM-DD）。顾问据此帮排复习节奏；空则不传值
+            examDate: examDate.trim(),
             message: message.trim(),
             source: window.location.href,
             // 合规：明确记录用户已勾选同意
@@ -185,6 +189,7 @@ export default function LeadForm() {
               setSubmitError('');
               setName('');
               setPhone('');
+              setExamDate('');
               setMessage('');
               setConsent(false);
               setHp('');
@@ -247,7 +252,7 @@ export default function LeadForm() {
           />
         </div>
 
-        <div className="sm:col-span-2">
+        <div>
           <label htmlFor="lead-intent" className="mb-2 block text-sm font-semibold text-nbyte-900">
             想了解
           </label>
@@ -263,6 +268,21 @@ export default function LeadForm() {
               </option>
             ))}
           </select>
+        </div>
+
+        <div>
+          <label htmlFor="lead-examdate" className="mb-2 block text-sm font-semibold text-nbyte-900">
+            预计考试日期 <span className="font-normal text-gray-400">（选填）</span>
+          </label>
+          <input
+            id="lead-examdate"
+            type="date"
+            value={examDate}
+            min="2026-01-01"
+            onChange={(e) => setExamDate(e.target.value)}
+            className="w-full rounded-xl border border-gray-200 bg-white px-4 py-3 text-sm text-gray-900 focus:border-nbyte-400 focus:outline-none focus:ring-2 focus:ring-nbyte-200"
+          />
+          <p className="mt-1.5 text-xs text-gray-500">填了的话，顾问可以按剩余时间帮你排理论复习节奏。</p>
         </div>
 
         <div className="sm:col-span-2">

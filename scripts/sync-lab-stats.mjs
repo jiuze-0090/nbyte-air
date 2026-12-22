@@ -92,13 +92,38 @@ function splitCsvRecords(text) {
 }
 
 let questionBank = 0
+let questionBankDist = null // 类目/考点/高频分布（enabled=true 口径），CSV 统计成功时重建
 try {
   const csvText = readFileSync(bankCsvPath, 'utf8')
   const rows = splitCsvRecords(csvText.replace(/^\uFEFF/, ''))
   const header = rows[0] || []
   const enabledIdx = header.indexOf('enabled')
   if (enabledIdx < 0) throw new Error('表头未找到 enabled 列')
-  questionBank = rows.slice(1).filter((r) => r[enabledIdx] === 'true').length
+  const body = rows.slice(1).filter((r) => r[enabledIdx] === 'true')
+  questionBank = body.length
+
+  // 分布面板（2026-12-22 竞品分析后新增）：subject 类目、考点去重数、高频数。
+  // 全部从 enabled=true 行实算，与 questionBank 同一口径，杜绝手填漂移。
+  const subjectIdx = header.indexOf('subject')
+  const kpIdx = header.indexOf('knowledge_point')
+  const freqIdx = header.indexOf('is_frequent')
+  if (subjectIdx < 0 || kpIdx < 0) throw new Error('表头未找到 subject / knowledge_point 列')
+  const bySubjectMap = new Map()
+  for (const r of body) {
+    const name = (r[subjectIdx] || '未分类').trim() || '未分类'
+    bySubjectMap.set(name, (bySubjectMap.get(name) || 0) + 1)
+  }
+  questionBankDist = {
+    total: questionBank,
+    categories: bySubjectMap.size,
+    knowledgePoints: new Set(body.map((r) => (r[kpIdx] || '').trim()).filter(Boolean)).size,
+    // is_frequent 列实际取值是 '1'/'0'（非 true/false）；2026-12-15 口径高频=382
+    frequent: freqIdx >= 0 ? body.filter((r) => r[freqIdx] === '1' || r[freqIdx] === 'true').length : 0,
+    bySubject: [...bySubjectMap.entries()]
+      .sort((a, b) => b[1] - a[1])
+      .map(([name, count]) => ({ name, count })),
+    syncedAt: new Date().toISOString().slice(0, 10),
+  }
 } catch (err) {
   console.error('⚠️ 题库 CSV 统计失败（questionBank 保留原值）：', err.message)
 }
@@ -119,8 +144,18 @@ merged.experiments = experiments
 merged.examRefs = examRefs
 merged.cheatsheets = cheatsheets
 if (Number.isInteger(questionBank) && questionBank > 0) merged.questionBank = questionBank
+// 分布面板：CSV 成功则整体重建；失败保留旧值（不半写）
+if (questionBankDist) merged.questionBankDist = questionBankDist
 
 writeFileSync(outFile, JSON.stringify(merged, null, 2) + '\n', 'utf8')
+
+// 题库分布同步写进实验室仓库（同一真源、两处消费）：实验室 ExamIndexPage 的
+// 「题库概况」面板从这里读。CSV 统计失败时不写，保留实验室旧值。
+if (questionBankDist) {
+  const labStatsOut = path.join(labRoot, 'src', 'content', 'bankStats.json')
+  writeFileSync(labStatsOut, JSON.stringify(questionBankDist, null, 2) + '\n', 'utf8')
+  console.log('已同步实验室：', labStatsOut)
+}
 
 console.log('实验室仓库：', labRoot)
 console.log('题库 CSV：', bankCsvPath, '（questionBank =', merged.questionBank, '）')
