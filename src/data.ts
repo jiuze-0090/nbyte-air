@@ -263,13 +263,14 @@ export const ecosystemLinks: EcosystemLink[] = [
     action: '前往实验室',
   },
   {
-    // 备案期：链接直拨热线，小程序上线后只改这一处数据即可切回
+    // 2026-12-22 小程序正式版已发版：解除备案期「即将开放」口径。
+    // 网页无法深链直达小程序，卡片保留可点（直拨热线），小程序入口指引放 hint 文案
     title: '学员小程序',
     desc: `${labStats.questionBank} 道真题 · ${labStats.questionBankDist?.categories ?? 13} 类目 ${labStats.questionBankDist?.knowledgePoints ?? 115} 考点 · 错题一键回溯原理`,
     href: 'tel:15610090090',
-    tag: '即将开放',
-    hint: '小程序备案中，先打电话领自测清单；微信搜索「新字节航空」',
-    action: '领取自测清单',
+    tag: '已上线',
+    hint: '微信搜索小程序「新字节航空」，学员绑定机构码即可刷题与查看错题本；报名咨询可直拨热线',
+    action: '咨询招生顾问',
   },
 ];
 
