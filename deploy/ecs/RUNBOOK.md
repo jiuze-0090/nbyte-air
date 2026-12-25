@@ -79,6 +79,15 @@ curl -s -o /dev/null -w "%{http_code}\n" --resolve lab.nbyteair.com:80:123.57.23
 
 > 注意：路线 ② 用 certbot 前先把 nbyteair.conf 两个 443 块的证书路径就位（certonly 手工签 + 指路径最稳），避免 certbot --nginx 自动改写引入意外。
 
+### ✅ S5 已完成（2026-12-26 02:40，走路线 ①）
+
+- certbot 5.12.1 + dns-cloudflare 插件经 **pip3** 安装（dnf 仓库无 certbot 包）
+- Cloudflare API Token（Edit Zone DNS 权限）存 `/etc/letsencrypt/cloudflare.ini`（600）
+- 签发**双域 SAN 证书**（www+lab 一张，CN=www.nbyteair.com，SAN 含 lab），路径 `/etc/letsencrypt/live/www.nbyteair.com/`，到期 2027-03-25
+- 踩坑：此前有一次中断的签发留下 live 目录残留，certbot 报 "live directory exists" 拒签 → `rm -rf live/archive/renewal.conf` 后重签成功
+- 自动续期：pip 装无 systemd timer → 已建 `/etc/cron.d/certbot-renew`（每日 03:00/15:00 renew + post-hook reload nginx），另有 renewal-hooks/deploy 兜底
+- 绑 IP 自测不带 `-k` 全 200，证书链 Let's Encrypt YE2 验证通过
+
 ## 5. S6：DNS 切解析（用户在 Cloudflare，按 DNS变更清单.md）
 
 当前 4 条（12-25 恢复后实况）→ 目标：
@@ -92,7 +101,7 @@ curl -s -o /dev/null -w "%{http_code}\n" --resolve lab.nbyteair.com:80:123.57.23
 
 切换前先手动把三条 TTL 调 600（CF 免费版最低值），等 10 分钟再改值，改完 `nslookup` 三域确认回的是 123.57.239.20。
 
-## 6. news 子域处置（需用户拍板，一句话的事）
+## 6. news 子域处置（✅ 已拍板 2026-12-25：选 A 暂留 CF，后续没用过可考虑直接删）
 
 `news.nbyteair.com` 是指向 Cloudflare Pages 的资讯站（newsnow），备案主体覆盖 nbyteair.com 全子域。两个选项：
 - **A（默认建议）**：暂留 CF 不动。风险点：备案口径上「网站实际接入商与备案接入商不一致」主要针对**已备案并对外提供服务的境内站点**；news 是工具性子站，且管局核查以 www/主站为主。观察期若收到核查通知再迁 ECS（在 ECS 加一个 server 块即可，10 分钟工作量）。
