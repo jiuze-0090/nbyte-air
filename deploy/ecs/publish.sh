@@ -47,7 +47,7 @@ if [[ ! -f "$DIST_PATH/index.html" ]]; then
   exit 3
 fi
 
-SSH="ssh -i $SSH_KEY -o StrictHostKeyChecking=accept-new -o ConnectTimeout=15 ${ECS_USER}@${ECS_HOST}"
+SSH="ssh -i $SSH_KEY -o StrictHostKeyChecking=accept-new -o UserKnownHostsFile=${HOME}/.ssh/known_hosts_nbyteair -o ConnectTimeout=15 ${ECS_USER}@${ECS_HOST}"
 
 echo "[1/4] 生成带 noindex 的 404 页面"
 NOT_FOUND="$DIST_PATH/_404.html"
