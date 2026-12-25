@@ -124,6 +124,13 @@ curl -s -o /dev/null -w "%{http_code}\n" --resolve lab.nbyteair.com:80:123.57.23
 - 阿里云备案后台核对：接入信息（IP 123.57.239.20）与实际解析一致——这正是本次迁移要达成的合规闭环（此前 CF/EdgeOne 境外托管与备案接入商不一致，是注销风险源头）。
 - 公安联备案（12-26 提醒事项）：网站实际开通状态此时才完整成立，公安侧接入商同样填阿里云。
 
+## 8.5 S6/S7 完成记录（2026-12-26 02:50）
+
+- **S6**：用户 Cloudflare 改 3 条 A→123.57.239.20 灰云，news/TXT 保留。nslookup 1.1.1.1 + 8.8.8.8 均回 ECS IP ✓
+- **补签三域证书**：首签只含 www+lab SAN，裸域 https 握手失败 → certbot --force-renewal 重签 `-d nbyteair.com -d www -d lab` 三域一张；nbyteair.conf 加裸域 443→301 www 块
+- **S7 全绿**：三域 https 严格校验 200 / Server nginx 1.30.7；lab 75 目录页+首页+sitemap+robots 全 200；随机路径真 404；bundle 哈希本地=远端（www `BfmP8f1Z`、lab `CsU1sKni`）；官网静态层含备案号（lab 备案号在 React 层，与迁移前一致）；留资 POST `{ok:true,saved:true,notified:true}`；移动端 UA 200
+- **测试线索**：13800001111「迁移回归测试」会进企微群，见到即忽略
+
 ## 9. 回滚（任一阶段）
 
 - S6 之前：线上零影响，直接停。
