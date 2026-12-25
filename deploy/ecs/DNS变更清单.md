@@ -4,13 +4,16 @@
 > 目标 ECS：阿里云北京，`123.57.239.20`（华北2，2027-11-11 到期）
 > 原则：**备案通过前不切解析**。阶段 B4 只准备记录清单，不执行。
 
-## 当前解析（2026-11-30 实测）
+## 当前解析（2026-12-25 备案通过后恢复，实况以本表为准）
 
-| 记录 | 类型 | 当前值 | 托管 |
-|---|---|---|---|
-| `www.nbyteair.com` | A | `104.21.7.102` 等 4 个 CF IP | Cloudflare |
-| `nbyteair.com` | A | CF IP | Cloudflare |
-| `lab.nbyteair.com` | CNAME | `*.pages.dnsoe6.com`（EdgeOne） | Cloudflare |
+| 记录 | 类型 | 当前值 | 代理状态 | 备注 |
+|---|---|---|---|---|
+| `@` | CNAME | `nbyte-air.pages.dev` | Proxied（橙云） | 裸域→官网 |
+| `www` | CNAME | `nbyte-air.pages.dev` | Proxied（橙云） | 官网主入口 |
+| `lab` | CNAME | `lab.nbyteair.com.pages.dnsoe6.com` | DNS only（灰云） | EdgeOne Pages |
+| `news` | CNAME | `newsnow-691.pages.dev` | Proxied（橙云） | 资讯站，处置待拍板（RUNBOOK §6） |
+
+> 回滚备份：桌面 `nbyteair.com.txt`（12-13 导出，与本表一致）。
 
 ## 备案通过后要改成的记录
 

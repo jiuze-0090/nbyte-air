@@ -4,6 +4,11 @@
 > `C:\Users\Jiuze\Desktop\nbyteair.com-企业备案操作指南.html`
 > 本目录为官网会话产出的**技术准备件**，不碰线上、不触发关站。
 > 生成：2026-11-30
+>
+> **状态更新（2026-12-25）**：备案已通过（鲁ICP备2026009802号-3），解析已恢复，
+> A1-A4 全部闭环。**正式执行手册见本目录 `RUNBOOK.md`**（实测通道、阶段分工、
+> DNS 切流细节、news 子域待拍板项）。本 README 保留决策记录与背景。
+> 注：publish.sh 已由 rsync 改为 tar-over-ssh（本机 Git Bash 无 rsync）。
 
 ---
 

@@ -26,19 +26,18 @@ fi
 : "${SSH_KEY:?请设置 SSH_KEY（私钥路径）}"
 
 # 按站点选源码目录与远端目标
+# LAB_DIR 可用环境变量覆盖，默认取企业站工作区的实验室仓库
+LAB_DIR="${LAB_DIR:-D:/wbspace/网站--新字节航空/low-altitude-lab}"
 case "$SITE" in
   www)
-    if [[ -f "D:/wbspace/网站--新字节航空/low-altitude-lab/dist/index.html" ]]; then
-      echo "警告：当前在实验室路径？请从官网仓库根目录执行" >&2
-    fi
     SRC_DIR="dist"
     REMOTE_DIR="/srv/www/nbyteair"
     BUILD_ROOT="$(cd "$(dirname "$0")/../.." && pwd)"
     ;;
   lab)
-    SRC_DIR="D:/wbspace/网站--新字节航空/low-altitude-lab/dist"
+    SRC_DIR="dist"
     REMOTE_DIR="/srv/www/lab"
-    BUILD_ROOT="D:/wbspace/网站--新字节航空/low-altitude-lab"
+    BUILD_ROOT="$LAB_DIR"
     ;;
 esac
 
@@ -78,10 +77,10 @@ cat > "$NOT_FOUND" <<EOF
 </html>
 EOF
 
-echo "[2/4] 同步到临时目录（不覆盖线上）"
-$SSH "mkdir -p ${REMOTE_DIR}.next && rm -rf ${REMOTE_DIR}.next/*"
-rsync -az --delete -e "ssh -i $SSH_KEY -o StrictHostKeyChecking=accept-new" \
-  "$DIST_PATH/" "${ECS_USER}@${ECS_HOST}:${REMOTE_DIR}.next/"
+echo "[2/4] 打包上传到临时目录（不覆盖线上）"
+# 本机（Git Bash）无 rsync，用 tar-over-ssh：保留权限/结构，比 scp -r 快
+$SSH "rm -rf ${REMOTE_DIR}.next && mkdir -p ${REMOTE_DIR}.next"
+tar -C "$DIST_PATH" -czf - . | $SSH "tar -C ${REMOTE_DIR}.next -xzf -"
 
 echo "[3/4] 原子切换（rm current + mv next，秒级）"
 $SSH "set -e
